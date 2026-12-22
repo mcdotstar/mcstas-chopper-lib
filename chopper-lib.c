@@ -141,7 +141,7 @@ range_set range_intersection(const range_set ain, const range_set bin){
   i = 0;
   j = 0;
   unsigned k=0;
-  while (i < a.count && j < b.count){
+  while (k < out.count && i < a.count && j < b.count){
     switch (classify_range_overlap(a.ranges + i, b.ranges + j)) {
       case -3: { // |B|AB|A|; keep (A[i]min, B[j]max) increment j since A extends to higher value
         out.ranges[k].minimum = a.ranges[i].minimum;
@@ -320,7 +320,7 @@ range_set chopper_inverse_velocity_windows(const unsigned count, const chopper_p
         wiv_min = wiv_min < inv_v_min ? inv_v_min : wiv_min > inv_v_max ? inv_v_max : wiv_min;
         wiv_max = wiv_max < inv_v_min ? inv_v_min : wiv_max > inv_v_max ? inv_v_max : wiv_max;
         // and insert if this is a valid range:
-        if (wiv_min < wiv_max) {
+        if (wiv_min < wiv_max && c < ith.count) {
           ith.ranges[c].minimum = wiv_min;
           ith.ranges[c++].maximum = wiv_max;
         }
@@ -1570,10 +1570,10 @@ static FILE * chopper_open_file_for_writing(
   int dp = 0, fp = 0;
   if (directory && dlen) {
     sprintf(filepath, "%s", directory);
-    dp = strcmp(directory + dlen - plen, path_sep);
+    dp = path_sep ? strcmp(directory + dlen - plen, path_sep) : 0;
   }
   if (filename && flen) {
-    fp = strcmp(filename, path_sep);
+    fp = path_sep ? strcmp(filename, path_sep) : 0;
   }
   if (dp && fp) {
     // need to add a path separator between directory and filename

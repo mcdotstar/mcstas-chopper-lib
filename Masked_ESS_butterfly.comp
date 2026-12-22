@@ -579,9 +579,9 @@ SAVE %{
               NAME_CURRENT_COMP, mask_cells, mpi_node_rank);
       MPI_Abort(MPI_COMM_WORLD, -1);
     }
-    if (save_total) memcpy(total_all, total, mask_cells * sizeof(double));
-    if (save_emitted) memcpy(emitted_all, emitted, mask_cells * sizeof(double));
-    if (save_or_verify_count) memcpy(counted_all, counted, mask_cells * sizeof(double));
+    if (total_all) memcpy(total_all, total, mask_cells * sizeof(double));
+    if (emitted_all) memcpy(emitted_all, emitted, mask_cells * sizeof(double));
+    if (counted_all) memcpy(counted_all, counted, mask_cells * sizeof(double));
     /* Summed and not averaged. The ray weights already carry w_stat = 1/mcget_ncount(), and
      * ESS_butterfly reads that in INITIALIZE -- which runs before mccode_main slices ncount
      * across the nodes -- so every node weights by one over the *whole* run's count while
@@ -620,7 +620,7 @@ SAVE %{
       snprintf(clause, sizeof(clause), "mask acceptance %.6g; ", mask_sampler.acceptance);
       strncat(report, clause, sizeof(report) - strlen(report) - 1);
     }
-    if (verify_count) {
+    if (verify_count && counted_all) {
       double draws = 0.0;
       for (unsigned i = 0; i < mask_cells; ++i) draws += counted_all[i];
       snprintf(clause, sizeof(clause), "sampled %.6g over %g draws; ",
